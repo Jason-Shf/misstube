@@ -24,6 +24,21 @@
 
 ## 快速开始
 
+### 使用 GHCR 镜像
+
+镜像发布并设为公开后，可直接从 GHCR 部署，无需本地构建：
+
+```bash
+cp .env.example .env
+docker compose -f compose.image.yaml pull
+docker compose -f compose.image.yaml up -d
+```
+
+默认使用 `ghcr.io/jason-shf/misstube:latest`；如需固定到已发布的版本，可在 `.env` 中设置 `MISSTUBE_IMAGE_TAG`。
+若已经使用源码构建方式启动服务，请先执行 `docker compose down`，避免容器名或端口冲突。
+
+### 从源码构建
+
 在仓库根目录从源码构建并启动：
 
 ```bash

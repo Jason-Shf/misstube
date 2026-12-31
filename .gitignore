@@ -1,0 +1,14 @@
+# Runtime data
+/downloads/
+/data/
+.env
+
+# Local build output
+/misstube
+misstube
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

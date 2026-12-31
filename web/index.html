@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0c0f14">
+  <title>misstube</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body class="booting">
+  <div id="boot-screen" class="boot-screen" aria-hidden="true">
+    <span class="brand-mark">M</span>
+  </div>
+
+  <section id="login-view" class="login-view" hidden aria-labelledby="login-title">
+    <div class="login-glow" aria-hidden="true"></div>
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <div>
+          <h1 id="login-title">misstube</h1>
+          <p>MissAV HLS 下载器</p>
+        </div>
+      </div>
+      <div class="login-heading">
+        <h2 id="login-heading-title">欢迎回来</h2>
+        <p id="login-heading-desc">登录以管理你的下载任务</p>
+      </div>
+      <form id="login-form" class="login-form" autocomplete="off" novalidate>
+        <div class="login-field">
+          <label for="login-username">账号</label>
+          <input id="login-username" name="username" type="text" autocomplete="username"
+                 autocapitalize="off" spellcheck="false" placeholder="请输入账号" required>
+        </div>
+        <div class="login-field">
+          <label for="login-password">密码</label>
+          <div class="password-wrap">
+            <input id="login-password" name="password" type="password"
+                   autocomplete="current-password" placeholder="请输入密码" required>
+            <button id="password-toggle" class="password-toggle" type="button"
+                    aria-label="显示密码" aria-pressed="false">显示</button>
+          </div>
+        </div>
+        <div id="login-error" class="login-error" role="alert" hidden></div>
+        <button id="login-submit" class="button primary login-submit" type="submit">登录</button>
+      </form>
+      <p class="login-foot">仅供个人使用 · 请妥善保管账号信息</p>
+    </div>
+  </section>
+
+  <div id="app-shell" hidden>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <div>
+            <h1>misstube</h1>
+            <p class="brand-sub">MissAV HLS 下载器</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span id="connection-state" class="connection online">已连接</span>
+          <span id="version" class="version"></span>
+          <button id="logout-button" class="button ghost small" type="button" hidden>退出</button>
+          <button id="settings-button" class="button ghost" type="button">设置</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main">
+      <section class="panel add-panel">
+        <div class="panel-head">
+          <div>
+            <h2>新建下载</h2>
+            <p class="panel-hint">支持 missav.ai / .ws / .live / .media 链接</p>
+          </div>
+        </div>
+
+        <form id="probe-form" class="url-form" autocomplete="off">
+          <label class="sr-only" for="url-input">视频链接</label>
+          <input id="url-input" name="url" type="text" inputmode="url" autocomplete="off"
+                 autocapitalize="off" spellcheck="false" required
+                 placeholder="粘贴视频链接，例如 https://missav.media/en/xxxx-000">
+          <button id="probe-button" class="button primary" type="submit">解析</button>
+        </form>
+
+        <div id="probe-error" class="alert error" role="alert" hidden></div>
+
+        <section id="probe-result" class="probe-result" hidden>
+          <div class="probe-head">
+            <h3 id="probe-title"></h3>
+            <span id="probe-quality-count" class="badge neutral"></span>
+          </div>
+          <p id="probe-meta" class="probe-meta"></p>
+          <div class="probe-actions">
+            <label for="quality-select">画质</label>
+            <select id="quality-select"></select>
+            <button id="download-button" class="button primary" type="button">开始下载</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel task-panel">
+        <div class="panel-head task-head">
+          <h2>任务</h2>
+          <div class="tabs" role="tablist" aria-label="任务筛选">
+            <button class="tab active" data-filter="active" type="button">进行中 <span id="active-count" class="tab-count">0</span></button>
+            <button class="tab" data-filter="history" type="button">历史 <span id="history-count" class="tab-count">0</span></button>
+          </div>
+        </div>
+        <div id="empty-state" class="empty" hidden></div>
+        <div id="task-list" class="task-list"></div>
+      </section>
+
+      <footer class="footer">
+        <span>下载目录：<code id="download-dir"></code></span>
+        <span id="auth-state"></span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="settings-dialog" class="dialog" aria-labelledby="settings-title">
+    <form id="settings-form" class="settings-form" autocomplete="off">
+      <div class="dialog-head">
+        <h2 id="settings-title">设置</h2>
+        <button id="settings-close" class="button ghost small" type="button">关闭</button>
+      </div>
+      <div class="field">
+        <label for="proxy-input">代理地址</label>
+        <div class="proxy-field-row">
+          <input id="proxy-input" type="text" spellcheck="false" aria-describedby="proxy-hint" placeholder="http://host:port 或 socks5://host:port">
+          <button id="proxy-test" class="button ghost small" type="button" hidden>测试代理</button>
+        </div>
+        <small id="proxy-hint">支持 http / https / socks5 / socks5h，测试不会保存设置。</small>
+        <p id="proxy-test-status" class="proxy-test-status" role="status"></p>
+      </div>
+      <label class="field">
+        <span>视频流（CDN）代理策略</span>
+        <select id="media-mode-select">
+          <option value="auto">自动：先代理，失败时尝试直连</option>
+          <option value="proxy">只走代理</option>
+          <option value="direct">只走直连</option>
+        </select>
+        <small>页面使用上面的代理（留空则直连）；只走代理模式需要填写代理地址。</small>
+      </label>
+      <div class="field-grid">
+        <label class="field">
+          <span>分片并发</span>
+          <input id="segments-input" type="number" min="1" max="32" step="1">
+        </label>
+        <label class="field">
+          <span>同时下载任务数</span>
+          <input id="max-downloads-input" type="number" min="1" max="8" step="1">
+        </label>
+      </div>
+      <div id="auth-settings" class="auth-settings" hidden>
+        <h3 class="settings-section-title">登录凭据</h3>
+        <div class="field-grid">
+          <label class="field">
+            <span>账号</span>
+            <input id="auth-username-input" type="text" autocomplete="username" autocapitalize="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>新密码</span>
+            <input id="auth-password-input" type="password" autocomplete="new-password" placeholder="留空表示不修改">
+          </label>
+        </div>
+        <small class="settings-section-hint">登录凭据独立保存，修改后立即生效。</small>
+        <button id="auth-settings-save" class="button ghost small" type="button">保存登录凭据</button>
+      </div>
+      <div id="settings-error" class="alert error" role="alert" hidden></div>
+      <p id="settings-note" class="settings-note"></p>
+      <div class="dialog-actions">
+        <button id="settings-reset" class="button ghost" type="button">恢复当前值</button>
+        <button id="settings-save" class="button primary" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast-host" class="toast-host" aria-live="polite"></div>
+  <noscript>
+    <p class="noscript">需要启用 JavaScript 才能使用 misstube 管理界面。</p>
+  </noscript>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.git
+.github
+downloads
+data
+.env
+misstube
+*.test
+*.md
